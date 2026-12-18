@@ -2,7 +2,7 @@
 
 [**Full install ZIP**](https://github.com/Leering/PandaMart/releases/download/v6.5/PandaMart-v6.5.zip) · [**DLL only (v6.5 catalog required)**](https://github.com/Leering/PandaMart/releases/download/v6.5/phonemod-v6.5.dll) · [Release notes](https://github.com/Leering/PandaMart/releases/tag/v6.5) · [View the showcase](https://Leering.github.io/PandaMart/)
 
-PandaMart runs in offline story mode on Windows. Install VISE separately for the Pandakea phone icon. **Enable only one PandaMart DLL.**
+PandaMart runs in offline story mode on Windows, and natively on Linux with [PengVIn](#linux-with-pengvin). Install VISE separately for the Pandakea phone icon. **Enable only one PandaMart DLL.**
 
 ## New players
 
@@ -25,6 +25,13 @@ On NVIDIA systems, stock VODKA checks its driver profile at startup and writes t
 **Custom settings** carry over. Missing prices use their defaults. Copy any new entries you want to change from the v6.5 INI into the matching sections of your existing file.
 
 [Installation help](PandaMartDLL/README.txt) covers older saves, VISE, ViceHook and the target game build.
+
+## Linux with PengVIn
+
+1. Close the game. Extract the full ZIP and copy its `pengvin/PandaMart` folder into [PengVIn](https://github.com/lobomfz/PengVIn)'s mods folder. When updating, keep your `pandamart.ini`.
+2. Switch PandaMart on in the launcher's **Mods** page. Open the phone and choose PandaMart, or press **Y** on the phone home screen. With VISE, PandaMart and Pandakea have their own icons.
+
+Your purchases are kept in `.pengvin/data` in the mods folder. Back them up with your saves.
 
 ## What's new in v6.5
 
