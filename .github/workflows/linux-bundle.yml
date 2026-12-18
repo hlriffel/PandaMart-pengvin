@@ -1,0 +1,56 @@
+name: Add the Linux library to a release ZIP
+
+# Run by hand after publishing a release. It builds the PengVIn library from the
+# release's tag and returns the release ZIP with it added under pengvin/PandaMart,
+# as a workflow artifact. It reads the release and never changes it.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, such as v6.5
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - name: Select the project Rust version without the Windows target
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml","rb"))["toolchain"]["channel"])')
+          rustup toolchain install "$version" --profile minimal --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$version" >> "$GITHUB_ENV"
+      - name: Download the release
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/assets" \
+            --pattern "PandaMart-$TAG.zip" --pattern "PandaMart-$TAG-build-assets.zip"
+          unzip -q "$RUNNER_TEMP/assets/PandaMart-$TAG.zip" -d "$RUNNER_TEMP/release"
+          if [ -f "$RUNNER_TEMP/assets/PandaMart-$TAG-build-assets.zip" ]; then
+            unzip -q "$RUNNER_TEMP/assets/PandaMart-$TAG-build-assets.zip" -d "$RUNNER_TEMP/build"
+            echo "PANDAKEA_PHOTOS=$RUNNER_TEMP/build/build-assets/pandakea" >> "$GITHUB_ENV"
+          fi
+      - name: Build the library
+        run: sh scripts/package-pengvin.sh "$RUNNER_TEMP/release"
+      - name: Add it beside the DLL
+        working-directory: ${{ runner.temp }}/release
+        run: |
+          mkdir pengvin
+          cp -R "$GITHUB_WORKSPACE/dist/PandaMart" pengvin/
+          find pengvin -type f | LC_ALL=C sort | xargs sha256sum >> SHA256SUMS.txt
+          sha256sum pengvin/PandaMart/libphonemod.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PandaMart-${{ inputs.tag }}
+          path: ${{ runner.temp }}/release
+          compression-level: 9
+          retention-days: 7
